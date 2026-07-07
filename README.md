@@ -1,4 +1,4 @@
-# WF PI Pipeline
+# Starfish Energy Data PI Pipeline
 
 A runnable Python project that:
 
@@ -9,18 +9,17 @@ A runnable Python project that:
 5. Joins the two tables on `SETTLEMENTDATE` and `REGIONID`.
 6. Pushes the mapped values to PI Web API tags.
 7. Writes logs with `loguru`.
-8. Stores raw, staged, processed, and error artifacts on disk.
 
 ## Install
 
 ```bash
-pip install -r requirements.txt
+uv sync
 ```
 
 ## Run
 
 ```bash
-python -m wf_pi_pipeline --config config.toml
+uv run main.py --config config.toml
 ```
 
 ## PyInstaller
@@ -28,13 +27,13 @@ python -m wf_pi_pipeline --config config.toml
 Example:
 
 ```bash
-pyinstaller --onefile --name wf-pi-pipeline wf_pi_pipeline/__main__.py
+uv run pyinstaller --clean starfish-energy.spec
 ```
 
 On Windows, you can ship the EXE with a `config.toml` file and run:
 
 ```bash
-wf-pi-pipeline.exe --config C:\path\to\config.toml
+starfish-energy.exe --config C:\path\to\config.toml
 ```
 
 ## What it writes

@@ -9,3 +9,8 @@ dependencies = [
     "pandas>=3.0.3",
     "requests>=2.34.2",
 ]
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.21.0",
+]
