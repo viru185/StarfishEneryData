@@ -1,25 +1,17 @@
 from __future__ import annotations
 
 import argparse
-import json
-import shutil
 import traceback
 from datetime import datetime, timezone
-from pathlib import Path
 
 from loguru import logger
 
 from src.config import PipelineConfig, ensure_dirs, load_config
-from src.dispatchis import parse_dispatchis_zip, records_to_rows
+from src.dispatchis import parse_dispatchis_zip
 from src.logger import configure_logging
 from src.nemweb import build_session, download_file, list_zip_files, pick_latest_file
 from src.piwebapi import PIWebAPIClient
 from src.state import PipelineState, load_state, save_state
-
-
-def _write_json(path: Path, payload: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
 
 
 def run_pipeline(cfg: PipelineConfig) -> int:
@@ -67,23 +59,9 @@ def run_pipeline(cfg: PipelineConfig) -> int:
             verify_ssl=verify_ssl,
         )
 
-        staged_copy = cfg.paths.staging_dir / downloaded.filename
-        shutil.copy2(downloaded.local_path, staged_copy)
-
         records = parse_dispatchis_zip(downloaded.local_path, region=cfg.app.region)
         if not records:
             logger.warning("No records found for region {} in {}", cfg.app.region, downloaded.filename)
-
-        rows = records_to_rows(records)
-        _write_json(
-            cfg.paths.output_dir / "processed" / f"{downloaded.local_path.stem}.json",
-            {
-                "source_file": downloaded.filename,
-                "region": cfg.app.region,
-                "record_count": len(rows),
-                "records": rows,
-            },
-        )
 
         # Keep only rows where we have all fields we want to write.
         write_candidates = [
@@ -150,15 +128,7 @@ def run_pipeline(cfg: PipelineConfig) -> int:
                         write_log.append({"tag": tag, "success": False, "message": msg})
                         logger.exception("Failed to write {}", tag)
 
-                _write_json(
-                    cfg.paths.output_dir / "processed" / f"{downloaded.local_path.stem}_write_log.json",
-                    {
-                        "source_file": downloaded.filename,
-                        "region": cfg.app.region,
-                        "settlement_date": timestamp,
-                        "write_log": write_log,
-                    },
-                )
+                logger.debug("PI write log: {}", write_log)
 
         state.last_filename = downloaded.filename
         state.last_settlement_date = records[-1].settlement_date if records else state.last_settlement_date

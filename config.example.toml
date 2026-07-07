@@ -9,21 +9,20 @@ max_downloads_per_run = 1
 output_dir = "output"
 log_path = "output/logs/startfisndata_app.log"
 state_path = "output/state/startfisndata_state.json"
-staging_dir = "output/staging"
 
 [logging]
-level = "DEBUG"
+level = "INFO"
 rotation = "10 MB"
 retention = "14 days"
 compression = "zip"
 
 [pi_web_api]
-base_url = "https://YOUR-PIWEBAPI-SERVER/piwebapi"
+base_url = "https://cbsa/piwebapi/"
 verify_ssl = false
 timeout_seconds = 30
 username = ""
 password = ""
-pi_server = "YOUR_PISERVER_NAME"
+pi_server = "CBSA"
 point_path_template = "\\\\{pi_server}\\{point_name}"
 search_mode = "path"
 write_mode = "single_value"
