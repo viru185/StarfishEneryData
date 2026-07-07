@@ -11,7 +11,6 @@ from src.dispatchis import parse_dispatchis_zip
 from src.logger import configure_logging
 from src.nemweb import build_session, download_file, list_zip_files, pick_latest_file
 from src.piwebapi import PIWebAPIClient
-from src.state import PipelineState, load_state, save_state
 
 
 def run_pipeline(cfg: PipelineConfig) -> int:
@@ -24,9 +23,6 @@ def run_pipeline(cfg: PipelineConfig) -> int:
         compression=cfg.logging.compression,
     )
 
-    state = load_state(cfg.paths.state_path)
-    logger.info("Loaded state: {}", state)
-
     session = build_session()
 
     verify_ssl = bool(cfg.pi_web_api.verify_ssl)
@@ -36,18 +32,12 @@ def run_pipeline(cfg: PipelineConfig) -> int:
         filenames = list_zip_files(session, cfg.app.source_url, timeout=timeout, verify_ssl=verify_ssl)
         if not filenames:
             logger.warning("No zip files found at {}", cfg.app.source_url)
-            state.last_error = "No zip files found"
-            state.last_processed_at = datetime.now(timezone.utc).isoformat()
-            save_state(cfg.paths.state_path, state)
             return 1
 
-        already_processed = {state.last_filename} if state.last_filename else set()
-        latest = pick_latest_file(filenames, already_processed=already_processed)
+        latest = pick_latest_file(filenames)
         if latest is None:
-            logger.info("No new files to process")
-            state.last_processed_at = datetime.now(timezone.utc).isoformat()
-            save_state(cfg.paths.state_path, state)
-            return 0
+            logger.error("Unable to determine latest file from the available list")
+            return 1
 
         logger.info("Selected file: {}", latest)
         downloaded = download_file(
@@ -130,18 +120,10 @@ def run_pipeline(cfg: PipelineConfig) -> int:
 
                 logger.debug("PI write log: {}", write_log)
 
-        state.last_filename = downloaded.filename
-        state.last_settlement_date = records[-1].settlement_date if records else state.last_settlement_date
-        state.last_processed_at = datetime.now(timezone.utc).isoformat()
-        state.last_error = None
-        save_state(cfg.paths.state_path, state)
         return 0
 
     except Exception as exc:
         logger.exception("Pipeline failed")
-        state.last_error = f"{type(exc).__name__}: {exc}"
-        state.last_processed_at = datetime.now(timezone.utc).isoformat()
-        save_state(cfg.paths.state_path, state)
         error_path = cfg.paths.output_dir / "error" / f"error_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.txt"
         error_path.parent.mkdir(parents=True, exist_ok=True)
         error_path.write_text("".join(traceback.format_exception(exc)), encoding="utf-8")

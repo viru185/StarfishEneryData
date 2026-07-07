@@ -20,7 +20,6 @@ class AppConfig:
 class PathConfig:
     output_dir: Path = Path("output")
     log_path: Path = Path("logs/app.log")
-    state_path: Path = Path("state/state.json")
 
 
 @dataclass(slots=True)
@@ -90,4 +89,3 @@ def load_config(path: str | Path) -> PipelineConfig:
 def ensure_dirs(cfg: PipelineConfig) -> None:
     cfg.paths.output_dir.mkdir(parents=True, exist_ok=True)
     cfg.paths.log_path.parent.mkdir(parents=True, exist_ok=True)
-    cfg.paths.state_path.parent.mkdir(parents=True, exist_ok=True)
