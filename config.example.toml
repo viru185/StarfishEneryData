@@ -1,0 +1,37 @@
+[app]
+region = "SA1"
+source_url = "https://nemweb.com.au/Reports/CURRENT/DispatchIS_Reports/"
+archive_url = "https://nemweb.com.au/Reports/ARCHIVE/DispatchIS_Reports/"
+poll_latest_only = true
+max_downloads_per_run = 1
+
+[paths]
+output_dir = "output"
+log_path = "output/logs/startfisndata_app.log"
+state_path = "output/state/startfisndata_state.json"
+staging_dir = "output/staging"
+
+[logging]
+level = "DEBUG"
+rotation = "10 MB"
+retention = "14 days"
+compression = "zip"
+
+[pi_web_api]
+base_url = "https://YOUR-PIWEBAPI-SERVER/piwebapi"
+verify_ssl = false
+timeout_seconds = 30
+username = ""
+password = ""
+pi_server = "YOUR_PISERVER_NAME"
+point_path_template = "\\\\{pi_server}\\{point_name}"
+search_mode = "path"
+write_mode = "single_value"
+
+[tags]
+settlement_date = "TWPS_RTCH_WF_SFH_WND_TURB_SETTLE_DATE"
+total_demand = "TWPS_RTCH_WF_SFH_WND_TURB_TOT_DEMND"
+dispatchable_generation = "TWPS_RTCH_WF_SFH_WND_TURB_DISP_GEN"
+dispatchable_forecast = "TWPS_RTCH_WF_SFH_WND_TURB_DISP_FORCST"
+region_id = "TWPS_RTCH_WF_SFH_WND_TURB_REGION_ID"
+rrp = "TWPS_RTCH_WF_SFH_WND_TURB_RRP"

@@ -1,0 +1,11 @@
+[project]
+name = "starfishenerydata"
+version = "0.1.0"
+description = "DispatchIS -> SA1 filter -> PI Web API pipeline"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "loguru>=0.7.3",
+    "pandas>=3.0.3",
+    "requests>=2.34.2",
+]
