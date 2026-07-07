@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Sync dependencies
+        run: uv sync --locked
+
+      - name: Generate changelog
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $prevTag = git describe --tags --abbrev=0 "$tag^" 2>$null
+          if (-not $prevTag) {
+            $prevTag = (git rev-list --max-parents=0 HEAD | Select-Object -First 1)
+          }
+
+          $changes = git log --pretty=format:"- %s (%h)" "$prevTag..$tag"
+
+          if ([string]::IsNullOrWhiteSpace($changes)) {
+            $changes = "- Initial release"
+          }
+
+          @"
+          # Release $tag
+
+          ## Changes
+
+          $changes
+          "@ | Out-File -Encoding utf8 CHANGELOG.md
+
+      - name: Build executable
+        run: uv run pyinstaller --clean starfish-energy.spec
+
+      - name: Find executable
+        id: exe
+        shell: pwsh
+        run: |
+            $exe = Get-ChildItem dist -Filter *.exe | Select-Object -First 1
+            echo "path=$($exe.FullName)" >> $env:GITHUB_OUTPUT
+            echo "name=$($exe.Name)" >> $env:GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+            tag_name: ${{ github.ref_name }}
+            name: ${{ github.ref_name }}
+            body_path: CHANGELOG.md
+            files: |
+              ${{ steps.exe.outputs.path }}
