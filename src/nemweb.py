@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 import requests
+import urllib3
 from loguru import logger
 
 ZIP_RE = re.compile(r'href=["\']([^"\']+\.zip)["\']', re.IGNORECASE)
@@ -19,6 +20,8 @@ class DownloadedFile:
 
 
 def list_zip_files(session: requests.Session, base_url: str, timeout: int = 30, verify_ssl: bool = True) -> list[str]:
+    if not verify_ssl:
+        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
     resp = session.get(base_url, timeout=timeout, verify=verify_ssl)
     resp.raise_for_status()
     hrefs = ZIP_RE.findall(resp.text)
@@ -58,6 +61,8 @@ def download_file(
     url = urljoin(base_url if base_url.endswith("/") else base_url + "/", filename)
     local_path = download_dir / filename
     logger.info("Downloading {} -> {}", url, local_path)
+    if not verify_ssl:
+        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
     with session.get(url, stream=True, timeout=timeout, verify=verify_ssl) as resp:
         resp.raise_for_status()
         with local_path.open("wb") as fh:

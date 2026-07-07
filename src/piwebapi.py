@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 import requests
+import urllib3
 
 from src.models import PIWriteResult
 
@@ -26,6 +27,8 @@ class PIWebAPIClient:
     point_path_template: str = r"\\{pi_server}\{point_name}"
 
     def _session(self) -> requests.Session:
+        if not self.verify_ssl:
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         s = requests.Session()
         s.headers.update({"Content-Type": "application/json", "Accept": "application/json"})
         auth = _auth(self.username, self.password)
