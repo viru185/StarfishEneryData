@@ -17,12 +17,12 @@ retention = "14 days"
 compression = "zip"
 
 [pi_web_api]
-base_url = "https://cbsa/piwebapi/"
+base_url = "https://{your server name}/piwebapi/"
 verify_ssl = false
 timeout_seconds = 30
 username = ""
 password = ""
-pi_server = "CBSA"
+pi_server = "{your server name}"
 point_path_template = "\\\\{pi_server}\\{point_name}"
 search_mode = "path"
 write_mode = "single_value"
