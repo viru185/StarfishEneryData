@@ -14,6 +14,7 @@ class AppConfig:
     archive_url: str = "https://nemweb.com.au/Reports/ARCHIVE/DispatchIS_Reports/"
     poll_latest_only: bool = True
     max_downloads_per_run: int = 1
+    poll_interval_seconds: int = 300
 
 
 @dataclass(slots=True)
@@ -74,6 +75,14 @@ def load_config(path: str | Path) -> PipelineConfig:
         _merge_section(raw["app"], cfg.app)
     if "paths" in raw:
         _merge_section(raw["paths"], cfg.paths)
+        # The SCM starts the Windows service with cwd = System32, not the
+        # config file's folder, so relative paths must be resolved against
+        # the config file itself rather than the process cwd.
+        config_dir = path.resolve().parent
+        if not cfg.paths.output_dir.is_absolute():
+            cfg.paths.output_dir = (config_dir / cfg.paths.output_dir).resolve()
+        if not cfg.paths.log_path.is_absolute():
+            cfg.paths.log_path = (config_dir / cfg.paths.log_path).resolve()
     if "logging" in raw:
         _merge_section(raw["logging"], cfg.logging)
     if "pi_web_api" in raw:

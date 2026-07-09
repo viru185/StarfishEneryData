@@ -55,13 +55,15 @@ jobs:
       - name: Build executable
         run: uv run pyinstaller --clean starfish-energy.spec
 
-      - name: Find executable
-        id: exe
+      - name: Verify executables built
         shell: pwsh
         run: |
-            $exe = Get-ChildItem dist -Filter *.exe | Select-Object -First 1
-            echo "path=$($exe.FullName)" >> $env:GITHUB_OUTPUT
-            echo "name=$($exe.Name)" >> $env:GITHUB_OUTPUT
+            $exes = Get-ChildItem dist -Filter *.exe
+            Write-Host "Found $($exes.Count) exe(s) in dist/:"
+            $exes | ForEach-Object { Write-Host " - $($_.Name)" }
+            if ($exes.Count -lt 2) {
+              throw "Expected at least 2 executables (pipeline + service) in dist/, found $($exes.Count)"
+            }
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -69,5 +71,4 @@ jobs:
             tag_name: ${{ github.ref_name }}
             name: ${{ github.ref_name }}
             body_path: CHANGELOG.md
-            files: |
-              ${{ steps.exe.outputs.path }}
+            files: dist/*.exe

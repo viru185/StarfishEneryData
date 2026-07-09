@@ -4,6 +4,7 @@ source_url = "https://nemweb.com.au/Reports/CURRENT/DispatchIS_Reports/"
 archive_url = "https://nemweb.com.au/Reports/ARCHIVE/DispatchIS_Reports/"
 poll_latest_only = true
 max_downloads_per_run = 1
+poll_interval_seconds = 300
 
 [paths]
 output_dir = "output"

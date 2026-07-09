@@ -46,3 +46,47 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
 )
+
+# ---- Windows Service exe ----
+b = Analysis(
+    ['service.py'],
+    pathex=[],
+    binaries=[],
+    datas=[],
+    hiddenimports=[
+        'win32timezone',
+        'win32serviceutil',
+        'win32service',
+        'win32event',
+        'win32api',
+        'servicemanager',
+    ],
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=[],
+    noarchive=False,
+    optimize=0,
+)
+pyz_service = PYZ(b.pure)
+
+exe_service = EXE(
+    pyz_service,
+    b.scripts,
+    b.binaries,
+    b.datas,
+    [],
+    name=f'Starfish-Energy-Service-{version}',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    upx_exclude=[],
+    runtime_tmpdir=None,
+    console=True,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+)

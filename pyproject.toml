@@ -8,6 +8,7 @@ dependencies = [
     "loguru>=0.7.3",
     "pandas>=3.0.3",
     "requests>=2.34.2",
+    "pywin32>=308; sys_platform == 'win32'",
 ]
 
 [dependency-groups]

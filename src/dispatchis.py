@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import io
 import zipfile
+from datetime import timedelta, timezone
 from pathlib import Path
 from typing import Iterable
 
@@ -12,6 +13,10 @@ from loguru import logger
 from src.models import DispatchRecord
 
 KNOWN_TABLES = {"DISPATCHREGIONSUM", "DISPATCHPRICE"}
+
+# AEMO settlement timestamps are in NEM "market time", a fixed UTC+10 offset
+# year-round (no daylight saving), regardless of the region being reported.
+NEM_TZ = timezone(timedelta(hours=10))
 
 
 def _normalize_col(name: str) -> str:
@@ -186,6 +191,8 @@ def parse_dispatchis_zip(zip_path: Path, region: str = "SA1") -> list[DispatchRe
         if pd.isna(settlement):
             continue
         if hasattr(settlement, "isoformat"):
+            if settlement.tzinfo is None:
+                settlement = settlement.tz_localize(NEM_TZ)
             settlement_value = settlement.isoformat()
         else:
             settlement_value = str(settlement)

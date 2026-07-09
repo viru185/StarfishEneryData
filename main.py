@@ -13,7 +13,7 @@ from src.nemweb import build_session, download_file, list_zip_files, pick_latest
 from src.piwebapi import PIWebAPIClient
 
 
-def run_pipeline(cfg: PipelineConfig) -> int:
+def run_pipeline(cfg: PipelineConfig, console_sink: bool = True) -> int:
     ensure_dirs(cfg)
     configure_logging(
         cfg.paths.log_path,
@@ -21,6 +21,7 @@ def run_pipeline(cfg: PipelineConfig) -> int:
         rotation=cfg.logging.rotation,
         retention=cfg.logging.retention,
         compression=cfg.logging.compression,
+        console_sink=console_sink,
     )
 
     session = build_session()
@@ -50,7 +51,7 @@ def run_pipeline(cfg: PipelineConfig) -> int:
         )
 
         records = parse_dispatchis_zip(downloaded.local_path, region=cfg.app.region)
-        print(records)
+        logger.debug("Parsed records: {}", records)
         if not records:
             logger.warning("No records found for region {} in {}", cfg.app.region, downloaded.filename)
 
