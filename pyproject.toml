@@ -1,6 +1,6 @@
 [project]
 name = "starfishenerydata"
-version = "0.1.0"
+version = "0.2.1"
 description = "DispatchIS -> SA1 filter -> PI Web API pipeline"
 readme = "README.md"
 requires-python = ">=3.11"
