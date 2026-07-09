@@ -50,6 +50,7 @@ def run_pipeline(cfg: PipelineConfig) -> int:
         )
 
         records = parse_dispatchis_zip(downloaded.local_path, region=cfg.app.region)
+        print(records)
         if not records:
             logger.warning("No records found for region {} in {}", cfg.app.region, downloaded.filename)
 
@@ -107,6 +108,8 @@ def run_pipeline(cfg: PipelineConfig) -> int:
                                 "tag": tag,
                                 "success": result.success,
                                 "message": result.message,
+                                "timestamp": timestamp,
+                                "value": value,
                             }
                         )
                         if result.success:
@@ -118,7 +121,7 @@ def run_pipeline(cfg: PipelineConfig) -> int:
                         write_log.append({"tag": tag, "success": False, "message": msg})
                         logger.exception("Failed to write {}", tag)
 
-                logger.debug("PI write log: {}", write_log)
+                logger.debug(f"PI write log: {write_log}")
 
         return 0
 
